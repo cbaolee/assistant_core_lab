@@ -6,11 +6,28 @@ import re
 
 from assistant_core.errors import InvalidRequest
 
+WORDS_TO_NUM = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+}
+
 
 def parse_credits(text: str) -> tuple[int, int]:
     """Extract (credits, retake_credits) from text like 'fee for 18 credits and 2 retake'."""
-    retake = re.search(r"(\d+)\s*retake", text)
-    numbers = [int(n) for n in re.findall(r"\d+", text)]
+    normalized = text.lower()
+    for word, digit in WORDS_TO_NUM.items():
+        normalized = re.sub(rf"\b{word}\b", digit, normalized)
+
+    retake = re.search(r"(\d+)\s*retake", normalized)
+    numbers = [int(n) for n in re.findall(r"\d+", normalized)]
     retake_n = int(retake.group(1)) if retake else 0
     others = numbers.copy()
     if retake:
