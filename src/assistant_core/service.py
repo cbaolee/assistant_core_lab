@@ -84,9 +84,9 @@ class AssistantService:
         return Response(answer=f"Your tuition is {total:,} VND.", intent=Intent.FEE)
 
     def _rule(self, text: str) -> Response:
+        if is_private_request(text):
+            return Response(answer=PRIVATE_REPLY, intent=Intent.UNKNOWN, path="abstain", escalate=False)
         if self.rag is not None:  # Lab 6: guard, then retrieval + LLM with abstain
-            if is_private_request(text):
-                return Response(answer=PRIVATE_REPLY, intent=Intent.UNKNOWN, path="abstain", escalate=False)
             return self.rag.answer(text)
         rule = self.handbook.search(text)
         if rule is None:

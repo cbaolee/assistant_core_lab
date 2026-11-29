@@ -6,16 +6,31 @@ import re
 
 from assistant_core.errors import InvalidRequest
 
+WORDS_TO_NUM = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+}
+
 
 def parse_credits(text: str) -> tuple[int, int]:
     """Extract (credits, retake_credits) from text like 'fee for 18 credits and 2 retake'."""
-    if not isinstance(text, str):
-        raise TypeError("text must be a string")
-    if re.search(r"-\d+", text):
-        raise InvalidRequest("Negative numbers are not allowed.")
+    normalized = text.lower()
+    if re.search(r"-\d+", normalized):
+        raise InvalidRequest("Credits cannot be negative.")
 
-    retake = re.search(r"(\d+)\s*retake", text)
-    numbers = [int(n) for n in re.findall(r"\d+", text)]
+    for word, digit in WORDS_TO_NUM.items():
+        normalized = re.sub(rf"\b{word}\b", digit, normalized)
+
+    retake = re.search(r"(\d+)\s*retake", normalized)
+    numbers = [int(n) for n in re.findall(r"\d+", normalized)]
     retake_n = int(retake.group(1)) if retake else 0
     others = numbers.copy()
     if retake:
@@ -28,8 +43,8 @@ def parse_credits(text: str) -> tuple[int, int]:
 def tuition(credits: int, retake: int, rate: int, retake_multiplier: float, max_credits: int) -> int:
     if not 1 <= credits <= max_credits:
         raise InvalidRequest(f"Credits must be between 1 and {max_credits}.")
-    if retake < 0:
-        raise InvalidRequest("Retake credits cannot be negative.")
+    if not 0 <= retake <= max_credits:
+        raise InvalidRequest(f"Retake credits must be between 0 and {max_credits}.")
     return int(credits * rate + retake * rate * retake_multiplier)
 
 
