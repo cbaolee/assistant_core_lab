@@ -84,13 +84,9 @@ def test_vietnamese_no_number_raises():
 # ── e. Wrong data types / negative integers ─────────────────────────────────────
 
 def test_negative_number_in_text():
-    """
-    Regex \\d+ never matches a leading '-', so '-5 credits' yields digit 5.
-    parse_credits should return (5, 0) — the negative sign is invisible to it.
-    Range validation is the responsibility of tuition().
-    """
-    result = parse_credits("fee for -5 credits")
-    assert result == (5, 0)
+    """A leading '-' must be detected instead of silently parsing the positive value."""
+    with pytest.raises(InvalidRequest):
+        parse_credits("fee for -5 credits")
 
 
 def test_non_string_input_raises():
