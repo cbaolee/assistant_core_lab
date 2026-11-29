@@ -23,6 +23,9 @@ WORDS_TO_NUM = {
 def parse_credits(text: str) -> tuple[int, int]:
     """Extract (credits, retake_credits) from text like 'fee for 18 credits and 2 retake'."""
     normalized = text.lower()
+    if re.search(r"-\d+", normalized):
+        raise InvalidRequest("Credits cannot be negative.")
+
     for word, digit in WORDS_TO_NUM.items():
         normalized = re.sub(rf"\b{word}\b", digit, normalized)
 
@@ -40,8 +43,8 @@ def parse_credits(text: str) -> tuple[int, int]:
 def tuition(credits: int, retake: int, rate: int, retake_multiplier: float, max_credits: int) -> int:
     if not 1 <= credits <= max_credits:
         raise InvalidRequest(f"Credits must be between 1 and {max_credits}.")
-    if retake < 0:
-        raise InvalidRequest("Retake credits cannot be negative.")
+    if not 0 <= retake <= max_credits:
+        raise InvalidRequest(f"Retake credits must be between 0 and {max_credits}.")
     return int(credits * rate + retake * rate * retake_multiplier)
 
 
