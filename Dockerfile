@@ -1,7 +1,7 @@
 # ---- API image -------------------------------------------------------------------
 # Build:  docker build -t study-assistant-api:0.9 .
 # Run:    docker run --rm -p 8000:8000 --env-file .env study-assistant-api:0.9
-FROM python:3.12-slim
+FROM --platform=linux/amd64 python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

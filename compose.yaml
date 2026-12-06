@@ -17,12 +17,13 @@ services:
       timeout: 3s
       retries: 5
 
-ui:                                     # TODO C3
-  build:
-    context: .
-    dockerfile: Dockerfile.ui
+  ui:                                   # TODO C3
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    image: study-assistant-ui:0.9
     environment:
-    ASSISTANT_API_URL: http://api:8000
+      ASSISTANT_API_URL: http://api:8000
     ports: ["8501:8501"]
     depends_on:
       api:

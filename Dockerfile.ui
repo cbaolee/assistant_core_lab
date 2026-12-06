@@ -1,6 +1,6 @@
 # ---- UI image (Streamlit) -------------------------------------------------------------
 # Build:  docker build -f Dockerfile.ui -t study-assistant-ui:0.9 .
-FROM python:3.12-slim
+FROM --platform=linux/amd64 python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY requirements-ui.txt .
